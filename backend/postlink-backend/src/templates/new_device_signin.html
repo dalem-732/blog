@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block content %}
+  <p style="font-size: 18px; font-weight: 600; color: #1a202c;">New sign-in to your account</p>
+  <p>Hello,</p>
+  <p>We noticed a new sign-in to your PostLink account from a device we haven't seen before.</p>
+
+  <div style="background: #f8fafc; padding: 16px 20px; border-radius: 6px; margin: 20px 0; border-left: 4px solid #4f46e5;">
+    <p style="margin: 6px 0;"><strong>Time:</strong> {{ sign_in_time }}</p>
+    <p style="margin: 6px 0;"><strong>IP address:</strong> {{ ip_address }}</p>
+    <p style="margin: 6px 0;"><strong>Browser / Device:</strong> {{ user_agent }}</p>
+  </div>
+
+  <p style="background: #fef3c7; padding: 14px 18px; border-radius: 6px; border-left: 4px solid #f59e0b;">
+    <strong>If this wasn't you</strong><br>
+    Please change your password immediately and contact <a href="mailto:{{ support_email }}">Customer Services</a>.
+  </p>
+
+  <p>If this was you, you can safely ignore this email.</p>
+
+  <p style="text-align: center; margin: 30px 0;">
+    <a href="{{ frontend_url }}" class="button" style="background-color: #4f46e5; color: #ffffff; text-decoration: none; padding: 12px 30px; border-radius: 6px; font-weight: 600; display: inline-block;">Go to PostLink</a>
+  </p>
+{% endblock %}

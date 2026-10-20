@@ -1,0 +1,244 @@
+version: '3.8'
+
+services:
+  # PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: postlink_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: ${POSTGRES_DB:-postlink}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - postlink_network
+
+  # Redis + RedisJSON
+  redis:
+    image: redis/redis-stack:latest
+    container_name: postlink_redis
+    ports:
+      - "6379:6379"
+      - "8001:8001"  # RedisInsight UI
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - postlink_network
+
+  # MinIO (S3-совместимое хранилище)
+  minio:
+    image: minio/minio:latest
+    container_name: postlink_minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"  # API порт
+      - "9001:9001"  # Console порт
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    networks:
+      - postlink_network
+
+
+  # ТЕСТОВЫЕ СЕРВИСЫ
+  postgres-test:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: postlink_test
+    ports:
+      - "5433:5432"  # другой порт, чтобы не конфликтовать с основной БД
+    tmpfs: /var/lib/postgresql/data  # данные в памяти - быстро и чисто
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis-test:
+    image: redis/redis-stack:7.2.0-v3
+    ports:
+      - "6380:6379"  # другой порт
+    tmpfs: /data  # данные в памяти
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  minio-test:
+    image: minio/minio:latest
+    command: server /data --console-address ":9002"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+    ports:
+      - "9003:9000"  # другой порт
+      - "9004:9002"
+    tmpfs: /data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+
+  test-runner:
+    build:
+      context: ./postlink-backend
+      dockerfile: Dockerfile.test
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+      minio-test:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: test
+      DATABASE_URL: postgresql+asyncpg://postgres:password@postgres-test:5432/postlink_test
+      REDIS_URL: redis://redis-test:6379/0
+      MINIO_ENDPOINT: minio-test:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin123
+      MINIO_BUCKET_NAME: postlink-test
+      JWT_SECRET_KEY: test-secret-key
+      SECRET_KEY: test-secret-key
+    volumes:
+      - ./postlink-backend:/app
+      - ./test-reports:/app/test-reports
+    command: pytest -v --cov=src --cov-report=html:/app/test-reports/coverage
+
+
+  # Backend (FastAPI)
+  backend:
+    build:
+      context: ./postlink-backend
+      dockerfile: Dockerfile
+    container_name: postlink_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=${ENVIRONMENT:-development}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - SENTRY_DSN=${SENTRY_DSN}
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-password}@postgres:5432/${POSTGRES_DB:-postlink}
+      - REDIS_URL=redis://redis:6379/0
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=${MINIO_ROOT_USER:-minioadmin}
+      - MINIO_SECRET_KEY=${MINIO_ROOT_PASSWORD:-minioadmin}
+      - MINIO_BUCKET_NAME=${MINIO_BUCKET_NAME:-postlink}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-your-super-secret-jwt-key-change-this-in-production}
+      - JWT_ALGORITHM=HS256
+      - ACCESS_TOKEN_EXPIRE_MINUTES=15
+      - REFRESH_TOKEN_EXPIRE_DAYS=30
+      - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY}
+      - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY}
+      # Email (Яндекс)
+      - SMTP_HOST=${SMTP_HOST:-smtp.yandex.ru}
+      - SMTP_PORT=${SMTP_PORT:-465}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - EMAIL_FROM=${EMAIL_FROM}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:3000}
+    volumes:
+      - ./postlink-backend:/app
+      - ./.env:/app/.env
+      - ./vapid_keys:/app/.vapid_keys
+    env_file:
+      - ./.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    networks:
+      - postlink_network
+    restart: unless-stopped
+
+    # Entrypoint: генерирует VAPID ключи + запускает миграции + стартует приложение
+    entrypoint: []
+    command: >
+      sh -c "
+        echo '🔄 Running migrations...' &&
+        alembic upgrade head &&
+        echo '✅ Migrations applied' &&
+        echo '🚀 Starting application...' &&
+        uvicorn src.main:app --host 0.0.0.0 --port 8000
+      "
+
+
+  # Frontend (React) - раскомментируйте для разработки в Docker
+  # Для локальной разработки: cd postlink-frontend && npm run dev
+#  frontend:
+#    build:
+#      context: ./postlink-frontend
+#      dockerfile: Dockerfile
+#    container_name: postlink_frontend
+#    ports:
+#      - "3000:3000"
+#    volumes:
+#      - ./postlink-frontend:/app
+#      - /app/node_modules
+#    environment:
+#      - REACT_APP_API_URL=http://localhost:8000
+#      - REACT_APP_WS_URL=ws://localhost:8000
+#    depends_on:
+#      - backend
+#    networks:
+#      - postlink_network
+#    restart: unless-stopped
+
+
+  # Nginx для объединения
+  nginx:
+    image: nginx:alpine
+    container_name: postlink_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - backend
+      # - frontend  # раскомментируйте если включили фронт
+    networks:
+      - postlink_network
+    restart: unless-stopped
+
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+  vapid_keys:
+    driver: local
+
+networks:
+  postlink_network:
+    driver: bridge

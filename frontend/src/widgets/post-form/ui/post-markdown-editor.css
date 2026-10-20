@@ -1,0 +1,18 @@
+.post-markdown-editor .EasyMDEContainer {
+	display: block;
+	max-width: 100%;
+}
+
+.post-markdown-editor .editor-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	max-width: 100%;
+}
+
+.post-markdown-editor .editor-toolbar button {
+	flex: 0 0 auto;
+}
+
+.post-markdown-editor .CodeMirror {
+	max-width: 100%;
+}

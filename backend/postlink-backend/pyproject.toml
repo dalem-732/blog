@@ -1,0 +1,43 @@
+[tool.poetry]
+name = "postlink-backend"
+version = "1.0.0"
+description = "PostLink Backend API"
+authors = ["Your Name <email@example.com>"]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "0.104.1"              # ← фиксированная версия
+uvicorn = {version = "^0.24.0", extras = ["standard"]}
+sqlalchemy = "^2.0.0"
+asyncpg = "^0.29.0"
+redis = "^5.0.0"
+python-jose = {version = "^3.3.0", extras = ["cryptography"]}
+passlib = {version = "^1.7.4", extras = ["bcrypt"]}
+bcrypt = "4.0.1"
+python-multipart = "^0.0.6"
+pydantic = "2.7.4"               # ← совместимая с fastapi 0.104.1
+pydantic-settings = "^2.2.0"
+minio = "^7.2.0"
+alembic = "^1.12.0"
+aiosmtplib = "^2.0.0"
+email-validator = "^2.0.0"
+sentry-sdk = "^1.40.0"
+python-dotenv = "^1.0.0"
+pywebpush = "^1.14.0"
+jinja2 = "^3.1.0"
+
+# AWS SDK — фиксированные версии без конфликтов
+boto3 = "1.28.17"
+botocore = "1.31.17"
+aioboto3 = "11.3.1"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^7.4.0"
+pytest-asyncio = "^0.21.0"
+pytest-cov = "^4.1.0"
+httpx = "^0.25.0"
+pytest-mock = "^3.12.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

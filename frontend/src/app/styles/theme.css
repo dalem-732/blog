@@ -1,0 +1,54 @@
+@import "../../assets/fonts/fonts.css";
+@import "tailwindcss";
+
+@theme {
+	/* Основные цвета */
+	--color-text-primary: #1a1a1a;
+	--color-text-secondary: #727072;
+	--color-text-main-button: #f9faf9;
+
+	/* Основные цвета бренда */
+	--color-brand: #2d7a78;
+	--color-chat-own-author: #812469;
+
+	/* Background */
+	--color-background: rgb(249 250 249);
+	--color-dividing-line: #e5e7e8;
+	--color-background-aside: rgb(238 239 239);
+	--color-background-header: rgb(248 248 248);
+	--color-background-footer: rgb(233 234 234);
+	--color-background-button: #2d7a78;
+	--color-background-noactive-button: #8dbbb8;
+
+	/* Border */
+	--color-border-gray: #f2f2f7;
+	--color-border-header: rgba(116, 116, 128, 0.08);
+	--color-border-footer-divider: rgb(173 184 199);
+	--color-border-main: #2d7a78;
+	--color-border-profile: #cbd5e1;
+
+	/* Hover */
+	--color-like-hover: #e14942;
+	--color-background-button-hover: #318c8a;
+	--color-border-button-hover: #318c8a;
+
+	/*Размер текста */
+	--text-tablet-small: 15px;
+	--text-tablet-medium: 17px;
+	--text-title-medium: 17px;
+	--leading-title-medium: 22px;
+
+	/* Шрифты */
+	--font-family: "DM Sans", sans-serif;
+	--font-secondary: "DM Serif Display", sans-serif;
+
+	--shadow-soft: 1px 1px 10px 0 rgba(148, 148, 148, 0.1);
+	--shadow-card-profile: 0 4px 6px 0 rgba(0, 0, 0, 0.09);
+	--shadow-button: 0 2px 4px 0 rgba(30, 41, 59, 0.25);
+
+	--color-text-noactive: rgba(240, 240, 240, 0.5);
+}
+
+body {
+	font-family: var(--font-family);
+}

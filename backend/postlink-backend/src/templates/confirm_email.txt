@@ -1,0 +1,14 @@
+Welcome to PostLink
+
+Thank you for signing up. Please verify your email address, {{ user_email }}, by visiting the link below:
+
+{{ confirmation_link }}
+
+Alternatively, copy and paste this link into your browser.
+
+This verification link will expire in 24 hours.
+
+If you are having any issues with your account, please contact Customer Services at {{ support_email }}.
+
+PostLink
+{{ frontend_url }}

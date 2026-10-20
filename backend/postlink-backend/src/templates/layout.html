@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ subject }}</title>
+  <style>
+    body { margin: 0; padding: 0; background-color: #f6f9fc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .container { max-width: 600px; margin: 0 auto; padding: 40px 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .header { text-align: center; padding-bottom: 20px; border-bottom: 1px solid #e6ebf1; }
+    .header h1 { color: #1a202c; font-size: 24px; margin: 0; }
+    .content { padding: 30px 0; color: #2d3748; font-size: 16px; line-height: 1.6; }
+    .button { display: inline-block; background-color: #4f46e5; color: #ffffff; text-decoration: none; padding: 12px 30px; border-radius: 6px; font-weight: 600; margin: 20px 0; }
+    .footer { text-align: center; padding-top: 20px; border-top: 1px solid #e6ebf1; color: #718096; font-size: 14px; }
+    .footer a { color: #4f46e5; text-decoration: none; }
+    @media (max-width: 480px) {
+      .container { padding: 20px; }
+      .button { display: block; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>PostLink</h1>
+    </div>
+    <div class="content">
+      {% block content %}{% endblock %}
+    </div>
+    <div class="footer">
+      <p>&copy; {{ year }} PostLink. All rights reserved.</p>
+      <p><a href="{{ frontend_url }}">{{ frontend_url }}</a></p>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+# FastAPI и зависимости
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+lxml==5.3.0
+
+# Базы данных
+sqlalchemy==2.0.23
+asyncpg==0.29.0
+alembic==1.12.1
+redis==5.0.1
+
+# МиниО/S3
+minio==7.2.0
+boto3==1.34.0
+
+# Аутентификация и безопасность
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+python-multipart==0.0.6
+
+# Валидация
+pydantic==2.5.0
+pydantic-settings==2.1.0
+email-validator==2.1.0
+
+# Вебсокеты
+websockets==12.0
+python-socketio==5.10.0
+
+# Утилиты
+python-dotenv==1.0.0
+requests==2.31.0
+httpx==0.25.1
+
+# Фоновые задачи (опционально, для AI-модерации)
+celery==5.3.4
+
+# ===== ДОБАВЛЕНО =====
+# Email отправка
+aiosmtplib==2.0.0              # <--- ДЛЯ ОТПРАВКИ EMAIL
+python-magic==0.4.27
+
+# Шаблонизация HTML (email-письма + OG preview для /share/posts/{id})
+jinja2==3.1.4
+
+# Тестирование
+pytest==7.4.3
+pytest-asyncio==0.21.1
+
+# Мониторинг
+sentry-sdk==1.38.0
+prometheus-fastapi-instrumentator==6.1.0
+aioboto3
+aiofiles
+Pillow
+
+# AI-модерация токсичности (ТЗ п. 8.7.1) — src/utils/toxicity.py
+# Зафиксированные версии: return_all_scores устарел в transformers>=4.30,
+# незафиксированная версия рисковала подтянуть 5.x с недокументированным
+# поведением deprecated-параметра (см. huggingface/transformers#25251).
+# top_k=None — актуальная замена, используется в toxicity.py.
+transformers==4.44.2
+torch==2.4.1
+
+# Push - уведомления
+pywebpush>=1.14.0
+cryptography>=41.0.0

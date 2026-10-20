@@ -1,0 +1,28 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Системные зависимости — как в основном Dockerfile (lxml, libmagic, asyncpg)
+# Retry/таймауты — зеркала Debian (deb.debian.org, Fastly CDN) иногда
+# отдают транзиентные 404/connection failed на несколько минут.
+RUN echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries && \
+    echo 'Acquire::http::Timeout "30";' >> /etc/apt/apt.conf.d/80-retries && \
+    apt-get update && apt-get install -y \
+    gcc \
+    g++ \
+    libpq-dev \
+    libmagic-dev \
+    libmagic1 \
+    file \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt requirements-test.txt .
+
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt && \
+    pip install --no-cache-dir -r requirements-test.txt
+
+COPY . .
+
+CMD ["pytest", "-v", "--cov=src", "--cov-report=term-missing"]

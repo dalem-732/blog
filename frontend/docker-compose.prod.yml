@@ -1,0 +1,35 @@
+# PostLink frontend — production (static SPA).
+# Basic Auth is on host nginx (postlink.frwrd.space), not in this container.
+#
+#   cp .env.prod.example .env
+#   ./deploy/scripts/deploy-build.sh
+
+name: postlink-frontend
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+      args:
+        NGINX_CONF: docker/nginx.prod.conf
+        VITE_BASE_URL: ${VITE_BASE_URL:-https://apipostlink.frwrd.space}
+        VITE_WS_BASE_URL: ${VITE_WS_BASE_URL:-wss://apipostlink.frwrd.space}
+        VITE_USE_CHAT_MOCK: ${VITE_USE_CHAT_MOCK:-}
+        VITE_DEV_CHAT_POST_ID: ${VITE_DEV_CHAT_POST_ID:-}
+    image: postlink-frontend:prod
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8088}:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"

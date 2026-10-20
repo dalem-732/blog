@@ -1,0 +1,8 @@
+export { BurgerIcon } from "./BurgerIcon"
+export { SearchIcon } from "./SearchIcon"
+export { PlusIcon } from "./PlusIcon"
+export { LogoutIcon } from "./LogoutIcon"
+export { BellIcon } from "./BellIcon"
+export { UserIcon } from "./UserIcon"
+export { AdminUserIcon } from "./AdminUserIcon"
+export { EditIcon } from "./EditIcon"

@@ -1,0 +1,38 @@
+# syntax=docker/dockerfile:1
+# Prod image for PostLink API. Build from backend repo root:
+#   docker compose -f docker-compose.prod.yml build backend
+
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    libpq-dev \
+    libmagic-dev \
+    libmagic1 \
+    file \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY postlink-backend/requirements.prod.txt /tmp/requirements.prod.txt
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r /tmp/requirements.prod.txt \
+    && rm /tmp/requirements.prod.txt
+
+COPY postlink-backend/ /app/
+COPY deploy/scripts/entrypoint.prod.sh /entrypoint.prod.sh
+
+RUN chmod +x /entrypoint.prod.sh \
+    && useradd -m -u 1000 appuser \
+    && chown -R appuser:appuser /app
+
+USER appuser
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+    CMD curl -sf http://127.0.0.1:8000/health || exit 1
+
+ENTRYPOINT ["/entrypoint.prod.sh"]
+CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]

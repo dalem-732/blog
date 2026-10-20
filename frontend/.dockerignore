@@ -1,0 +1,27 @@
+node_modules
+dist
+dist-ssr
+.git
+.gitignore
+
+.env
+.env.*
+!.env.docker.example
+
+test-results
+.playwright-debug.txt
+full-suite-output.txt
+coverage
+
+# Не в build context (в production-образ не попадают — там только dist из стадии build).
+# frontend-ci читает tests/unit с хоста через volume, см. docker-compose.yml
+tests
+scripts
+playwright.config.ts
+
+*.md
+docs
+
+Dockerfile*
+docker-compose*.yml
+.dockerignore
