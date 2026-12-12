@@ -91,7 +91,7 @@ async def clean_image_metadata(file_bytes: bytes, content_type: str) -> tuple[by
             save_kwargs["quality"] = 85
             save_kwargs["optimize"] = True
             # Удаляем все EXIF
-            save_kwargs["exif"] = None
+            save_kwargs["exif"] = b""
         elif output_format == "PNG":
             save_kwargs["optimize"] = True
         elif output_format == "WEBP":
@@ -106,7 +106,7 @@ async def clean_image_metadata(file_bytes: bytes, content_type: str) -> tuple[by
             # Если всё ещё больше 300KB – сжимаем сильнее (только для JPEG/WebP)
             if output_format == "JPEG":
                 output = io.BytesIO()
-                image.save(output, format="JPEG", quality=70, optimize=True, exif=None)
+                image.save(output, format="JPEG", quality=70, optimize=True, exif=b"")
                 cleaned_bytes = output.getvalue()
             elif output_format == "WEBP":
                 output = io.BytesIO()
