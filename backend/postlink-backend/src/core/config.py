@@ -134,10 +134,7 @@ class Settings(BaseSettings):
         return "https" if self.MINIO_SECURE else "http"
 
     def minio_public_object_url(self, bucket_name: str, object_name: str) -> str:
-        return (
-            f"{self.MINIO_PUBLIC_URL_SCHEME}://{self.MINIO_EXTERNAL_ENDPOINT}"
-            f"/{bucket_name}/{object_name}"
-        )
+        return f"https://{self.MINIO_EXTERNAL_ENDPOINT}/{object_name.lstrip('/')}"
 
     # Rate limiting
     RATE_LIMIT_REQUESTS: int = 100

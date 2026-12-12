@@ -184,9 +184,12 @@ def object_key_from_public_url(url: str, bucket_name: str) -> str | None:
         return None
     marker = f"/{bucket_name}/"
     idx = url.find(marker)
-    if idx == -1:
+    if idx != -1:
+        return url[idx + len(marker):]
+    path = url.split("://", 1)[-1]
+    if "/" not in path:
         return None
-    return url[idx + len(marker):]
+    return path.split("/", 1)[1] or None
 
 
 async def delete_objects_by_keys(bucket_name: str, keys: list[str]) -> None:
