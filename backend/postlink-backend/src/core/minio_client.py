@@ -21,12 +21,17 @@ minio_client = session
 
 async def ensure_bucket_exists(s3_client, bucket_name):
     """Проверка существования бакета и создание его при отсутствии."""
-    response = await s3_client.list_buckets()
-    if bucket_name not in [bucket['Name'] for bucket in response['Buckets']]:
+    try:
+        await s3_client.head_bucket(Bucket=bucket_name)
+        logger.info(f"Bucket '{bucket_name}' already exists.")
+        return
+    except Exception:
+        pass
+    try:
         await s3_client.create_bucket(Bucket=bucket_name)
         logger.info(f"Bucket '{bucket_name}' created.")
-    else:
-        logger.info(f"Bucket '{bucket_name}' already exists.")
+    except Exception as e:
+        logger.warning(f"Could not create bucket '{bucket_name}': {e}. Assuming it exists.")
 
 
 async def upload_files_to_minio(files, bucket_name, key_prefix: str = "posts"):
