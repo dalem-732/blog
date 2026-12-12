@@ -21,12 +21,17 @@ minio_client = session
 
 async def ensure_bucket_exists(s3_client, bucket_name):
     """Проверка существования бакета и создание его при отсутствии."""
-    response = await s3_client.list_buckets()
-    if bucket_name not in [bucket['Name'] for bucket in response['Buckets']]:
+    try:
+        await s3_client.head_bucket(Bucket=bucket_name)
+        logger.info(f"Bucket '{bucket_name}' already exists.")
+        return
+    except Exception:
+        pass
+    try:
         await s3_client.create_bucket(Bucket=bucket_name)
         logger.info(f"Bucket '{bucket_name}' created.")
-    else:
-        logger.info(f"Bucket '{bucket_name}' already exists.")
+    except Exception as e:
+        logger.warning(f"Could not create bucket '{bucket_name}': {e}. Assuming it exists.")
 
 
 async def upload_files_to_minio(files, bucket_name, key_prefix: str = "posts"):
@@ -86,7 +91,7 @@ async def clean_image_metadata(file_bytes: bytes, content_type: str) -> tuple[by
             save_kwargs["quality"] = 85
             save_kwargs["optimize"] = True
             # Удаляем все EXIF
-            save_kwargs["exif"] = None
+            save_kwargs["exif"] = b""
         elif output_format == "PNG":
             save_kwargs["optimize"] = True
         elif output_format == "WEBP":
@@ -101,7 +106,7 @@ async def clean_image_metadata(file_bytes: bytes, content_type: str) -> tuple[by
             # Если всё ещё больше 300KB – сжимаем сильнее (только для JPEG/WebP)
             if output_format == "JPEG":
                 output = io.BytesIO()
-                image.save(output, format="JPEG", quality=70, optimize=True, exif=None)
+                image.save(output, format="JPEG", quality=70, optimize=True, exif=b"")
                 cleaned_bytes = output.getvalue()
             elif output_format == "WEBP":
                 output = io.BytesIO()
@@ -179,9 +184,12 @@ def object_key_from_public_url(url: str, bucket_name: str) -> str | None:
         return None
     marker = f"/{bucket_name}/"
     idx = url.find(marker)
-    if idx == -1:
+    if idx != -1:
+        return url[idx + len(marker):]
+    path = url.split("://", 1)[-1]
+    if "/" not in path:
         return None
-    return url[idx + len(marker):]
+    return path.split("/", 1)[1] or None
 
 
 async def delete_objects_by_keys(bucket_name: str, keys: list[str]) -> None:

@@ -27,7 +27,7 @@ class TestMinIO:
         with patch('src.core.minio_client.session.client') as mock_client:
             mock_s3 = AsyncMock()
             mock_client.return_value.__aenter__.return_value = mock_s3
-            mock_s3.list_buckets.return_value = {"Buckets": []}
+            mock_s3.head_bucket.side_effect = Exception("Not Found")
 
             urls = await upload_files_to_minio(mock_upload_file, bucket)
 
@@ -52,7 +52,7 @@ class TestMinIO:
         with patch('src.core.minio_client.session.client') as mock_client:
             mock_s3 = AsyncMock()
             mock_client.return_value.__aenter__.return_value = mock_s3
-            mock_s3.list_buckets.return_value = {"Buckets": [{"Name": bucket}]}
+            mock_s3.head_bucket.return_value = {}
 
             urls = await upload_files_to_minio(files, bucket)
 
@@ -67,7 +67,7 @@ class TestMinIO:
             mock_s3 = AsyncMock()
             mock_client.return_value.__aenter__.return_value = mock_s3
             mock_s3.upload_fileobj.side_effect = Exception("Upload failed")
-            mock_s3.list_buckets.return_value = {"Buckets": [{"Name": bucket}]}
+            mock_s3.head_bucket.return_value = {}
 
             urls = await upload_files_to_minio(mock_upload_file, bucket)
 
@@ -87,7 +87,7 @@ class TestMinIO:
         with patch('src.core.minio_client.session.client') as mock_client:
             mock_s3 = AsyncMock()
             mock_client.return_value.__aenter__.return_value = mock_s3
-            mock_s3.list_buckets.return_value = {"Buckets": [{"Name": bucket}]}
+            mock_s3.head_bucket.return_value = {}
 
             urls = await upload_files_to_minio(invalid_file, bucket)
             assert isinstance(urls, list)
@@ -99,7 +99,7 @@ class TestMinIO:
         with patch('src.core.minio_client.session.client') as mock_client:
             mock_s3 = AsyncMock()
             mock_client.return_value.__aenter__.return_value = mock_s3
-            mock_s3.list_buckets.return_value = {"Buckets": []}  # бакета нет
+            mock_s3.head_bucket.side_effect = Exception("Not Found")
 
             urls = await upload_files_to_minio(mock_upload_file, bucket)
 
